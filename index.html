@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thư viện đêm cuối</title>
-<meta name="claude:search" content="Game point-and-click đồ họa pixel art, di chuyển bằng phím, ba chương, âm thanh, bí mật bằng tiếng Việt. Bạn bị nhốt trong thư viện lúc nửa đêm, bấm vào đồ vật trong tranh (bàn thủ thư, máy tính, bảng đèn, kệ sách, cửa) để giải ba câu đố, gom ba mảnh chìa và thoát ra. Có nhân vật đi lại, hai kết thúc. Giống thể loại escape room.">
+<meta name="claude:search" content="Game point-and-click đồ họa pixel art, di chuyển bằng phím, bốn chương, âm thanh, nhạc nền, bí mật bằng tiếng Việt. Bạn bị nhốt trong thư viện lúc nửa đêm, bấm vào đồ vật trong tranh (bàn thủ thư, máy tính, bảng đèn, kệ sách, cửa) để giải ba câu đố, gom ba mảnh chìa và thoát ra. Có nhân vật đi lại, hai kết thúc. Giống thể loại escape room.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f1e6d0;--ink:#2a2118;--acc:#a8561a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -40,6 +40,8 @@ svg{width:100%;height:100%;display:block}
 .ib{position:absolute;top:6px;width:24px;height:22px;background:#1a1428;border:2px solid #4a4458;color:#e0b030;font-size:12px;text-align:center;line-height:18px;cursor:pointer}#snd{right:8px}#pz{right:38px}.ib.off{color:#666;text-decoration:line-through}.kb{right:70px}
 .bulb{width:44px;height:44px;margin:4px auto;background:#2a2518;border:3px solid #000}.bulb.on{background:#ffe9a0;box-shadow:0 0 16px 6px #ffd27a}.lamps button.fl{filter:brightness(1.9)}
 .ov button:disabled{opacity:.35;cursor:default;box-shadow:none}.ov button:disabled:hover{background:#120e1c;color:#f3e9c6}
+#flip{transition:transform .14s steps(4)}#me.walk #bob{animation:none}
+.ov{justify-content:flex-start}.ov::before,.ov::after{content:"";margin:auto}
 </style>
 </head>
 <body>
@@ -47,7 +49,7 @@ svg{width:100%;height:100%;display:block}
 <h1>THƯ VIỆN ĐÊM CUỐI</h1>
 <div class="stage">
 <svg viewBox="0 0 160 96" shape-rendering="crispEdges" role="img" aria-label="Phòng thư viện pixel ban đêm">
-<g id="w1"><g id="bgl"></g>
+<g id="cam"><g id="w1"><g id="bgl"></g>
 <g class="hs" onclick="win()"><g id="a-win"></g><rect class="gl" x="4" y="11" width="26" height="30"/></g>
 <g class="hs" onclick="shelf()"><g id="a-shelf"></g><rect class="gl" x="30" y="14" width="32" height="56"/></g>
 <rect id="p-book" class="pu" x="44" y="29" width="2" height="2" fill="#ffd27a"/>
@@ -61,7 +63,7 @@ svg{width:100%;height:100%;display:block}
 <rect id="p-pc" class="pu" x="113" y="32" width="2" height="2" fill="#ffd27a"/>
 <g class="hs" onclick="doorGo()"><g id="a-door"></g><rect id="kh0" x="141" y="47" width="2" height="3"/><rect id="kh1" x="145" y="47" width="2" height="3"/><rect id="kh2" x="149" y="47" width="2" height="3"/><rect class="gl" x="134" y="30" width="24" height="39"/></g>
 <rect id="p-door" class="pu" x="145" y="26" width="2" height="2" fill="#ffd27a"/>
-</g><g id="w2" style="display:none"></g><g id="w3" style="display:none"></g><g id="me" style="transform:translateX(0)"><g id="flip" style="transform-origin:20px 0"><g id="bob"></g></g></g>
+</g><g id="w2" style="display:none"></g><g id="w3" style="display:none"></g><g id="me" style="transform:translateX(0)"><g id="flip" style="transform-origin:20px 0"><g id="bob"></g></g></g></g>
 </svg>
 <div class="hud" id="keys"></div><div class="kb" id="kb">[E] Tương tác</div><div class="ib" id="pz">II</div><div class="ib" id="snd">♪</div>
 <div class="cap" id="cap"></div>
@@ -69,7 +71,7 @@ svg{width:100%;height:100%;display:block}
 </div>
 </main>
 <script>
-const S={ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,k:0,done:{},diary:false,clue:false,hint:{}};
+const S={ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,p4:{},done4:false,log:[],k:0,done:{},diary:false,clue:false,hint:{}};
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
 const say=t=>{$("cap").innerHTML=t};
@@ -122,7 +124,7 @@ function ask(id,head,body,ph,ok,hints,done){
   $("go").onclick=f;$("in").onkeydown=e=>{if(e.key==="Enter")f()};hintBind(id,hints);
 }
 
-function intro(){
+function intro(){note("Bạn tỉnh dậy trong thư viện lúc 00:07.");
   say("← → hoặc A D để đi, E / Space để tương tác. Cũng có thể bấm chuột vào đồ vật.");
   show('<b>00:07</b><div>Bạn ngủ gục trong thư viện trường. Khi tỉnh dậy, đèn đã tắt và cửa chính đã khóa.<br>Mẩu giấy trên cửa: <em>“Cửa chỉ mở với ba mảnh chìa. Thư viện chỉ nhả ra cho người biết đọc.”</em></div><button onclick="hide()">Bắt đầu tìm chìa</button>');
   $("ov").querySelector(".x").remove();
@@ -135,8 +137,8 @@ function shelf(){go(46,()=>{
 
 function deskGo(){go(87,()=>{
   if(S.done.desk){S.diary?say("Ngăn kéo trống. Cuốn nhật ký vẫn nằm trên bàn."):show('<b>Nhật ký của thủ thư</b><button onclick="diary()">Đọc</button><button class="g" onclick="hide()">Để đó</button>');return}
-  ask("desk","Ngăn kéo khóa mã","Ghi chú của thủ thư: <em>“Mật mã dễ nhớ lắm: số ngày trong một tuần, số tháng trong một năm, rồi số mùa.”</em>","4 chữ số","7124",
-    ["Đếm số ngày, số tháng, số mùa rồi ghép lại.","Một tuần có 7 ngày, một năm có 12 tháng. Còn mùa?","Ghép lại sẽ ra 4 chữ số vì số tháng có hai chữ số."],
+  note("Em của bà thủ thư rời thư viện ngày 7 tháng 12 (mùa đông).");ask("desk","Ngăn kéo khóa mã","Ghi chú của thủ thư: <em>“Mật mã chính là ngày em tôi rời thư viện: mồng 7 tháng 12. Sau đó thêm số thứ tự của mùa hôm ấy (xuân là mùa thứ nhất).”</em>","4 chữ số","7124",
+    ["Ghép ngày, tháng, rồi số thứ tự của mùa.","Ngày 7, tháng 12. Tháng 12 thuộc mùa nào trong bốn mùa (xuân là 1)?","Ghép lại sẽ ra 4 chữ số vì số tháng có hai chữ số."],
     ()=>{S.k++;S.done.desk=1;refresh();show('<b>Cạch!</b><div>Ngăn kéo mở. Bên trong có <b>mảnh chìa thứ nhất</b>, nằm trên một cuốn nhật ký bìa da.</div><button onclick="diary()">Đọc nhật ký</button><button class="g" onclick="hide()">Cất chìa, đi tiếp</button>')})})}
 function diary(){S.diary=true;show('<b>Nhật ký</b><div><em>“Hôm nay lại có đứa sinh viên ngủ quên. Tôi không nỡ gọi dậy. Tôi giấu chìa vào ba chỗ để nó phải động não một chút. Thư viện là nơi dạy người ta kiên nhẫn mà.”</em></div><div>Bạn khẽ mỉm cười. Có vẻ bà chưa từng rời đi. Cuối trang, nét bút run run: <em>“Nếu em nhìn lên khung cửa sổ, chị vẫn để lại một lời cho em.”</em></div><button onclick="hide()">Đóng</button>')}
 
@@ -164,7 +166,7 @@ function doorGo(){go(146,()=>{
   else show('<b>Chương 1 · Thoát thân</b><div>Ba mảnh chìa khớp vào ba lỗ khóa. Bạn chạy ra ngoài, tim vẫn đập thình thịch. Trong túi áo vẫn còn một mảnh giấy lạ chưa kịp đọc.</div><div><em>Bạn thoát ra rồi, nhưng vẫn còn một bí mật trong ngăn kéo. Chơi lại và đọc cuốn nhật ký xem.</em></div><button onclick="startCh2()">Xuống tầng hầm sáng đèn (Chương 2)</button><button class="g" onclick="reset()">Chơi lại</button>');
   $("ov").querySelector(".x").remove();
 })}
-function reset(){Object.assign(S,{ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,k:0,done:{},diary:false,clue:false,hint:{}});$("w1").style.display="";$("w2").style.display="none";$("w3").style.display="none";px=20;tx=null;arr=null;refresh();intro()}
+function reset(){Object.assign(S,{ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,p4:{},done4:false,log:[],k:0,done:{},diary:false,clue:false,hint:{}});$("w1").style.display="";$("w2").style.display="none";$("w3").style.display="none";$("w4").style.display="none";WW=160;px=20;tx=null;arr=null;refresh();intro()}
 let px=20,tx=null,arr=null,face=1;const KD={};
 const HS1=[[20,"win"],[46,"shelf"],[72,"lampGo"],[87,"deskGo"],[114,"pcGo"],[146,"doorGo"]];
 const HS2=[[18,"poster"],[48,"signal"],[74,"cab"],[108,"board"],[142,"chest"]];
@@ -182,9 +184,9 @@ setInterval(()=>{
   const m=$("me");
   if(!$("ov").hidden){m.classList.remove("walk");return}
   const dir=(KD.arrowright||KD.d?1:0)-(KD.arrowleft||KD.a?1:0);let mv=false;
-  if(dir){tx=null;arr=null;px=Math.max(8,Math.min(152,px+dir*1.4));face=dir;mv=true}
+  if(dir){tx=null;arr=null;px=Math.max(8,Math.min(WW-8,px+dir*1.4));face=dir;mv=true}
   else if(tx!==null){const d=tx-px;if(Math.abs(d)<=1.4){px=tx;tx=null;const f=arr;arr=null;if(f)f()}else{px+=Math.sign(d)*1.4;face=Math.sign(d);mv=true}}
-  m.style.transform="translateX("+(px-20)+"px)";$("flip").style.transform="scaleX("+face+")";m.classList.toggle("walk",mv);if(mv&&(++stp%9===0))sfx.step();
+  m.style.transform="translateX("+(px-20)+"px)";$("flip").style.transform="scaleX("+face+")";$("cam").style.transform="translateX("+(-Math.max(0,Math.min(WW-160,px-80)))+"px)";m.classList.toggle("walk",mv);if(mv&&(++stp%9===0))sfx.step();
   const n=near();document.querySelectorAll(".hs.near").forEach(x=>x.classList.remove("near"));
   if(n){const el=document.querySelector('.hs[onclick="'+n[1]+'()"]');if(el)el.classList.add("near")}
   $("kb").style.display=n&&!mv&&$("ov").hidden?"block":"none";
@@ -230,8 +232,8 @@ function startCh2(){
 function poster(){go(18,()=>{S.chart=true;show('<b>Bảng mã Morse</b><div class="mono" style="font-size:15px;letter-spacing:2px;line-height:1.7">1 .----&nbsp; 2 ..---<br>3 ...--&nbsp; 4 ....-<br>5 .....&nbsp; 6 -....<br>7 --...&nbsp; 8 ---..<br>9 ----.&nbsp; 0 -----</div><div>Chấm là tín hiệu ngắn, gạch là tín hiệu dài.</div>')})}
 function signal(){go(48,()=>{
   if(S.pg[1]){say("Chân đèn trống. Bóng đèn vẫn nhấp nháy đều đặn.");return}
-  ask("sig","Đèn tín hiệu",'Bóng đèn nhấp nháy theo nhịp. Bạn ghi lại từng nhóm:<div class="mono" style="font-size:18px;letter-spacing:3px">..--- --... .....</div>'+(S.chart?"Mỗi nhóm là một chữ số.":"Bạn chưa có bảng mã để dịch."),"3 chữ số","275",
-    ["Mỗi nhóm 5 tín hiệu là một chữ số. Cần bảng mã Morse ở đâu đó trong phòng.","Nhóm đầu ..--- là số 2. Dịch tiếp hai nhóm còn lại.","Kết quả là ba chữ số liền nhau."],
+  ask("sig","Đèn tín hiệu",'Bóng đèn nhấp nháy theo nhịp. Bạn ghi lại từng nhóm:<div class="mono" style="font-size:18px;letter-spacing:3px">..--- --... .....</div>'+(S.chart?"Mỗi nhóm là một chữ số.":"Bạn chưa có bảng mã để dịch."),"4 chữ số","0007",
+    ["Mỗi nhóm 5 tín hiệu là một chữ số. Cần bảng mã Morse ở đâu đó trong phòng.","Nhóm đầu ..--- là số 2. Dịch tiếp hai nhóm còn lại.","Kết quả là bốn chữ số liền nhau, một giờ mà bạn đã nghe nhắc từ đầu câu chuyện."],
     ()=>getPage(1,"TRẢ"))})}
 function cab(){go(74,()=>{
   if(S.pg[2]){say("Ngăn tủ thứ hai đã trống.");return}
@@ -250,7 +252,7 @@ function chest(){go(142,()=>{
   const list=S.order.map(i=>"Trang "+i+": "+S.pg[i]).join("<br>");
   ask("chest","Rương của thủ thư","Ba trang giấy của bạn:<br>"+list+"<br>Ghép thành câu theo đúng thứ tự trang (không cần dấu).","câu trên nắp","trasachnhe",
     ["Sắp các trang theo số trang, từ nhỏ đến lớn.","Trang 1 đứng đầu, rồi đến trang 2, trang 3.","Câu gồm ba từ: TRẢ, SÁCH, NHÉ."],
-    ()=>{S.done2=true;refresh();show('<b>Chương 2 · Trả sách nhé</b><div>Rương bật mở. Bên trong không có kho báu, chỉ có một cuốn sổ mượn sách cũ và dòng chữ của bà thủ thư:<br><em>“Cảm ơn con đã kiên nhẫn đọc hết. Giờ thì về ngủ đi, nhớ trả sách đúng hạn nhé.”</em></div><div>Cầu thang phía sau bật sáng dẫn lên mặt đất. Trời đã tảng sáng.</div><b>Hết chương 2</b><button onclick="startCh3()">Leo lên tháp đồng hồ (Chương 3)</button><button class="g" onclick="reset()">Chơi lại từ đầu</button>');$("ov").querySelector(".x").remove()})})}
+    ()=>{S.done2=true;note("Bà thủ thư viết thư cho em trai tên Khoa.");refresh();show('<b>Chương 2 · Trả sách nhé</b><div>Rương bật mở. Bên trong không có kho báu, chỉ có một cuốn sổ mượn sách cũ và dòng chữ của bà thủ thư:<br><em>“Khoa à, nếu người đọc được thư này là em thì về nhà đi. Còn nếu là người khác, cảm ơn con đã kiên nhẫn. Nhớ trả sách đúng hạn nhé.”</em></div><div>Cầu thang phía sau bật sáng dẫn lên mặt đất. Trời đã tảng sáng.</div><b>Hết chương 2</b><button onclick="startCh3()">Leo lên tháp đồng hồ (Chương 3)</button><button class="g" onclick="reset()">Chơi lại từ đầu</button>');$("ov").querySelector(".x").remove()})})}
 
 const HS3=[[20,"gears"],[51,"bell"],[80,"clock"],[110,"lights"]];
 (function(){
@@ -273,7 +275,7 @@ const HS3=[[20,"gears"],[51,"bell"],[80,"clock"],[110,"lights"]];
  const h=(f,b,x,y,w,hh)=>'<g class="hs" onclick="'+f+'()">'+b+'<rect class="gl" x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'"/></g>';
  $("w3").innerHTML=s+h("gears",g,6,26,40,28)+q("r-gear",19,22)+h("bell",bl,40,12,24,24)+q("r-bell",50,8)+h("clock",c,63,13,34,34)+q("r-clock",79,9)+h("lights",l,96,18,28,30)+q("r-light",109,14);
 })();
-function near(){const L=S.ch===3?HS3:S.ch===2?HS2:HS1;let b=null,d=9;L.forEach(x=>{const e=Math.abs(x[0]-px);if(e<d){d=e;b=x}});return b}
+function near(){const L=S.ch===4?HS4:S.ch===3?HS3:S.ch===2?HS2:HS1;let b=null,d=9;L.forEach(x=>{const e=Math.abs(x[0]-px);if(e<d){d=e;b=x}});return b}
 const r2=refresh;
 refresh=function(){r2();if(S.ch===3)refresh3()};
 function refresh3(){
@@ -334,7 +336,7 @@ const sfx={step:()=>tone(100+Math.random()*30,.05,"triangle",.06),click:()=>tone
  get:()=>[659,784,988].forEach((f,i)=>tone(f,.22,"triangle",.07,i*.1)),secret:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.45,"sine",.06,i*.12)),
  bell:n=>{const f=[220,277,330][n];tone(f,1.2,"sine",.12);tone(f*2.01,.8,"sine",.05)}};
 function ambient(ch){const c=ac();if(!c)return;if(drone)drone.forEach(o=>{try{o.stop()}catch(e){}});
- const b=[55,49,61.7][(ch||1)-1],g=c.createGain();g.gain.value=.05;g.connect(MG);
+ const b=[55,49,61.7,65.4][(ch||1)-1],g=c.createGain();g.gain.value=.05;g.connect(MG);
  const o1=c.createOscillator(),o2=c.createOscillator(),l=c.createOscillator(),lg=c.createGain();
  o1.type="sine";o2.type="triangle";o1.frequency.value=b;o2.frequency.value=b*1.5;o2.detune.value=7;l.frequency.value=.12;lg.gain.value=.03;
  l.connect(lg);lg.connect(g.gain);o1.connect(g);o2.connect(g);[o1,o2,l].forEach(o=>o.start());drone=[o1,o2,l]}
@@ -342,7 +344,7 @@ function toggleMute(){muted=!muted;if(MG)MG.gain.value=muted?0:1;$("snd").classL
 
 /* ===== BÍ MẬT & CỐT TRUYỆN ===== */
 const SECT={1:"Khung cửa sổ khắc: “Mai Thư, thủ thư. Khoa à, đừng ngủ quên nữa, chị đợi.”",2:"Tấm ảnh bà Mai Thư và cậu em Khoa trước tháp đồng hồ. Khoa mất tích lúc 00:07.",3:"Sổ mượn sách: Khoa mượn cuốn cuối cùng lúc 00:07 và chưa bao giờ trả."};
-function secret(n,title,html){const nw=!S.sec[n];S.sec[n]=1;save();if(nw)sfx.secret();show('<b>Bí mật '+n+'/3 · '+title+'</b><div>'+html+'</div>'+(nw?'<div><em>Đã ghi vào nhật ký. Bấm Esc để xem.</em></div>':'')+'<button onclick="hide()">Đóng</button>')}
+function secret(n,title,html){const nw=!S.sec[n];S.sec[n]=1;save();note(SECT[n]);if(nw)sfx.secret();show('<b>Bí mật '+n+'/3 · '+title+'</b><div>'+html+'</div>'+(nw?'<div><em>Đã ghi vào nhật ký. Bấm Esc để xem.</em></div>':'')+'<button onclick="hide()">Đóng</button>')}
 function win(){go(20,()=>{S.diary?secret(1,"Lời nhắn trên khung cửa",'Dưới lớp bụi có hai dòng khắc: <em>“Mai Thư, thủ thư 1987 – 2019. Khoa à, đừng ngủ quên nữa, chị đợi.”</em><br>Bạn bất giác nhìn đồng hồ: 00:07.'):say("Trăng treo lơ lửng ngoài cửa sổ. Khung cửa khóa chặt. Hình như có chữ khắc trên khung, nhưng bạn chưa hiểu đó là gì.")})}
 function tile(){go(6,()=>secret(2,"Viên gạch lỏng",'Dưới viên gạch là một tấm ảnh úa: bà Mai Thư trẻ đứng cạnh một cậu bé trước tháp đồng hồ. Mặt sau ghi: <em>“Khoa. Đêm mất điện, 00:07. Nó mượn cuốn sách cuối cùng rồi không bao giờ trả.”</em>'))}
 function dawn(){go(144,()=>secret(3,"Cuốn sổ mượn sách",'Trên bệ cửa sổ có cuốn sổ mượn sách mở sẵn. Dòng cuối: <em>Người mượn: Khoa. Giờ mượn: 00:07.</em> Bên cạnh là nét chữ của chị: <em>“Chưa trả. Chị sẽ đợi, bao lâu cũng được.”</em>'))}
@@ -350,10 +352,10 @@ $("w2").insertAdjacentHTML("beforeend",'<g class="hs" onclick="tile()"><rect x="
 $("w3").insertAdjacentHTML("beforeend",'<g class="hs" onclick="dawn()"><rect x="136" y="22" width="16" height="26" fill="#fff" opacity="0"/><rect class="gl" x="134" y="20" width="20" height="32"/></g>');HS3.push([144,"dawn"]);
 function finale(){sfx.bell(0);setTimeout(()=>sfx.bell(1),600);setTimeout(()=>sfx.bell(2),1200);
  const n=Object.keys(S.sec).length;
- show((n>=3?'<b>Kết thúc thật · Giờ đã trả</b><div>Kim đồng hồ chạy lại sau bao năm. Trong tiếng chuông, bạn thấy hai bóng người đứng cạnh nhau ở cửa tháp: một người phụ nữ tóc bạc và một cậu sinh viên ôm cuốn sách cũ. Cậu cúi đầu, đặt cuốn sách lên bệ cửa sổ.<br><em>“Em trả sách rồi, chị ạ.”</em></div><div>Cả hai tan vào nắng sớm. Từ đó, đồng hồ chưa từng chỉ sai giờ.</div>':'<b>Chương 3 · Đúng giờ</b><div>Kim đồng hồ bắt đầu chạy. Tiếng chuông đồng ngân vang và đánh thức cả buổi sáng. Từ ô cửa nhỏ, ánh bình minh tràn vào tháp.</div><div><em>Thư viện vẫn còn giấu bí mật nào đó ('+n+'/3). Hãy tìm những chỗ chưa ai chú ý.</em></div>')+'<b>HẾT</b><button onclick="title()">Về màn hình chính</button>');$("ov").querySelector(".x").remove()}
+ show((n>=3?'<b>Kết thúc thật · Giờ đã trả</b><div>Kim đồng hồ chạy lại sau bao năm. Trong tiếng chuông, bạn thấy hai bóng người đứng cạnh nhau ở cửa tháp: một người phụ nữ tóc bạc và một cậu sinh viên ôm cuốn sách cũ. Cậu cúi đầu, đặt cuốn sách lên bệ cửa sổ.<br><em>“Em trả sách rồi, chị ạ.”</em></div><div>Cả hai tan vào nắng sớm. Từ đó, đồng hồ chưa từng chỉ sai giờ.</div>':'<b>Chương 3 · Đúng giờ</b><div>Kim đồng hồ bắt đầu chạy. Tiếng chuông đồng ngân vang và đánh thức cả buổi sáng. Từ ô cửa nhỏ, ánh bình minh tràn vào tháp.</div><div><em>Thư viện vẫn còn giấu bí mật nào đó ('+n+'/3). Hãy tìm những chỗ chưa ai chú ý.</em></div>')+'<b>HẾT</b><button onclick="showTitle()">Về màn hình chính</button>');$("ov").querySelector(".x").remove()}
 
 /* ===== MÀN HÌNH CHỜ & TẠM DỪNG ===== */
-function fresh(){Object.assign(S,{ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,k:0,done:{},diary:false,clue:false,hint:{}});$("w1").style.display="";$("w2").style.display="none";$("w3").style.display="none";px=20;tx=null;arr=null;refresh()}
+function fresh(){Object.assign(S,{ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,p4:{},done4:false,log:[],k:0,done:{},diary:false,clue:false,hint:{}});$("w1").style.display="";$("w2").style.display="none";$("w3").style.display="none";$("w4").style.display="none";WW=160;px=20;tx=null;arr=null;refresh()}
 function title(){
   started=false;fresh();
   show('<b style="font-size:21px;letter-spacing:3px">THƯ VIỆN ĐÊM CUỐI</b><div><em>Có những cuốn sách chưa được trả. Có những giờ chưa được sống.</em></div><button id="t1">▶ Bắt đầu</button><div class="row"><button class="g" id="t2">Chương 2</button><button class="g" id="t3">Chương 3</button></div><button class="g" id="ts">Âm thanh: '+(muted?"Tắt":"Bật")+'</button><div style="font-size:11px;color:#9a8fb0">Bí mật đã tìm: '+Object.keys(S.sec).length+'/3 · ← → đi · E tương tác · Esc tạm dừng</div>');
@@ -385,9 +387,9 @@ function morse(num){const tok=++mTok,st=[];
   let i=0;const run=()=>{const b=$("bulb");if(tok!==mTok||$("ov").hidden||!b)return;const s=st[i++%st.length];b.classList.toggle("on",!!s[0]);if(s[0])tone(660,s[1]/1000,"sine",.07);setTimeout(run,s[1])};run()}
 function signal(){go(48,()=>{
   if(S.pg[1]){say("Chân đèn trống. Bóng đèn vẫn nhấp nháy đều đặn.");return}
-  ask("sig","Đèn tín hiệu",'Bóng đèn nhấp nháy theo nhịp. Chớp ngắn là chấm, chớp dài là gạch, nghỉ lâu hơn là sang chữ số mới.<div class="bulb" id="bulb"></div><button class="g" id="rep">Xem lại từ đầu</button>'+(S.chart?"Mỗi chữ số gồm 5 lần chớp.":"Bạn chưa có bảng mã để dịch."),"3 chữ số","275",
-    ["Chớp ngắn là chấm, chớp dài là gạch. Mỗi chữ số gồm 5 lần chớp.","Nhóm đầu: ngắn, ngắn, dài, dài, dài. Hãy đối chiếu với bảng mã Morse.","Kết quả là ba chữ số liền nhau."],()=>getPage(1,"TRẢ"));
-  $("rep").onclick=()=>morse("275");morse("275")})}
+  ask("sig","Đèn tín hiệu",'Bóng đèn nhấp nháy cùng một tín hiệu suốt nhiều năm. Chớp ngắn là chấm, chớp dài là gạch, nghỉ lâu hơn là sang chữ số mới.<div class="bulb" id="bulb"></div><button class="g" id="rep">Xem lại từ đầu</button>'+(S.chart?"Mỗi chữ số gồm 5 lần chớp.":"Bạn chưa có bảng mã để dịch."),"4 chữ số","0007",
+    ["Chớp ngắn là chấm, chớp dài là gạch. Mỗi chữ số gồm 5 lần chớp.","Nhóm đầu là 5 lần chớp dài. Hãy đối chiếu với bảng mã Morse.","Kết quả là bốn chữ số liền nhau, một giờ mà bạn đã nghe nhắc từ đầu câu chuyện."],()=>getPage(1,"TRẢ"));
+  $("rep").onclick=()=>morse("0007");morse("0007")})}
 function board(){go(108,()=>{
   if(S.pg[3]){say("Bảng đen chỉ còn vết phấn mờ.");return}
   ask("brd","Bảng đen",'Một ô vuông số bị lem phấn:<div class="mono" style="font-size:20px;letter-spacing:3px;line-height:1.5">8 ? 6<br>? 5 ?<br>4 ? 2</div>Mọi hàng, cột và đường chéo có cùng tổng. Nhập 4 số còn thiếu <b>theo chiều kim đồng hồ</b>, bắt đầu từ ô trống ở trên cùng.',"4 chữ số","1793",
@@ -395,17 +397,175 @@ function board(){go(108,()=>{
 function bell(){go(51,()=>{
   if(S.p3[2]){say("Dàn chuông im lặng, chỗ giấu kim phút đã trống.");return}
   const seq=[2,0,1,0,2,1],rev=seq.slice().reverse(),nm=["Thấp","Vừa","Cao"],cl=["#7a3a2a","#3a6a82","#8a7a2a"];let inp=[],busy=false;
-  show('<b>Dàn chuông đồng</b><div>Ba chiếc chuông: Thấp, Vừa, Cao. Chân chuông khắc: <em>“Ta chỉ đáp lời khi nghe tiếng vọng: hãy đánh lại giai điệu theo thứ tự ngược.”</em></div><div class="lamps" id="bl"></div><div id="msg" class="msg">Đã đánh 0/6</div><button id="pl">♪ Nghe giai điệu</button><button id="hi" class="g">Xin gợi ý</button>');
+  show('<b>Dàn chuông đồng</b><div>Ba chiếc chuông: Thấp, Vừa, Cao. Người ta kể bà thủ thư thường ngân một giai điệu để ru em trai ngủ. Chân chuông khắc: <em>“Ta chỉ đáp lời khi nghe tiếng vọng: hãy đánh lại giai điệu theo thứ tự ngược.”</em></div><div class="lamps" id="bl"></div><div id="msg" class="msg">Đã đánh 0/6</div><button id="pl">♪ Nghe giai điệu</button><button id="hi" class="g">Xin gợi ý</button>');
   const flash=n=>{const b=$("b"+n);if(!b)return;b.classList.add("fl");sfx.bell(n);setTimeout(()=>b.classList.remove("fl"),300)};
   nm.forEach((t,n)=>{const b=document.createElement("button");b.id="b"+n;b.textContent=t;b.style.background=cl[n];
     b.onclick=()=>{if(busy)return;flash(n);inp.push(n);
       if(inp[inp.length-1]!==rev[inp.length-1]){sfx.bad();$("msg").textContent="Chuông lạc nhịp. Hãy nghe lại giai điệu.";inp=[]}
-      else if(inp.length===rev.length){sfx.ok();getPart(2,"Kim phút")}
+      else if(inp.length===rev.length){sfx.ok();note("Giai điệu chị Thư ru Khoa: Cao, Thấp, Vừa, Thấp, Cao, Vừa.");getPart(2,"Kim phút")}
       else $("msg").textContent="Đã đánh "+inp.length+"/6"};
     $("bl").appendChild(b)});
   $("pl").onclick=()=>{if(busy)return;busy=true;inp=[];$("msg").textContent="Đã đánh 0/6";const tok=mTok;seq.forEach((n,i)=>setTimeout(()=>{if(tok===mTok)flash(n)},i*650));setTimeout(()=>{busy=false},seq.length*650+200)};
   hintBind("bell",["Nghe kỹ rồi ghi lại thứ tự các chuông. Nhớ rằng phải đánh ngược lại.","Giai điệu gồm 6 tiếng. Tiếng cuối cùng của giai điệu là tiếng đầu tiên bạn phải đánh.","Giai điệu là Cao, Thấp, Vừa, Thấp, Cao, Vừa. Hãy đánh ngược lại."]);
 })}
+
+/* ===== NHẬT KÝ MANH MỐI ===== */
+function note(t){if(!S.log.includes(t))S.log.push(t)}
+function lorePre(n){
+  if(n>=2){note("Bạn tỉnh dậy trong thư viện lúc 00:07.");note("Em của bà thủ thư rời thư viện ngày 7 tháng 12 (mùa đông).")}
+  if(n>=3){note("Mai Thư làm thủ thư từ 1987 đến 2019.");note("Bà thủ thư viết thư cho em trai tên Khoa.")}
+  if(n>=4){note("Giai điệu chị Thư ru Khoa: Cao, Thấp, Vừa, Thấp, Cao, Vừa.")}
+}
+function showPause(){
+  Object.keys(KD).forEach(k=>delete KD[k]);
+  const lg=S.log.length?S.log.map(x=>'<div style="font-size:12px;text-align:left">• '+x+'</div>').join(""):'<div style="font-size:12px;color:#6a6280">Chưa có manh mối nào.</div>';
+  const sc=[1,2,3].map(n=>'<div style="font-size:12px;color:'+(S.sec[n]?"#e0b030":"#6a6280")+'">Bí mật '+n+': '+(S.sec[n]?"đã tìm thấy":"chưa tìm thấy")+'</div>').join("");
+  show('<b>TẠM DỪNG</b><b style="font-size:13px">Nhật ký manh mối</b>'+lg+sc+'<button id="p1">Tiếp tục</button><button class="g" id="p2">'+(muted?"Bật":"Tắt")+' âm thanh</button><button class="g" id="p3">Về màn hình chính</button>');
+  $("p1").onclick=hide;$("p2").onclick=()=>{toggleMute();showPause()};$("p3").onclick=title;
+}
+
+/* ===== NHẠC NỀN ===== */
+let mt=null,mb=0;
+const MR=[220,146.8,164.8,196],MS=[[1,1.2,1.333,1.5,1.8,2],[1,1.2,1.333,1.5,1.8,2],[1,1.2,1.333,1.5,1.8,2],[1,1.125,1.25,1.5,1.667,2]];
+const MP=[[0,-1,2,-1,3,2,-1,0,4,-1,3,-1,2,0,-1,-1],[0,-1,-1,1,-1,3,-1,2,1,-1,-1,0,-1,-1,-1,-1],[0,2,4,2,0,2,5,4,3,2,0,-1,3,2,4,-1],[0,2,3,4,3,2,3,-1,4,3,2,0,2,3,2,-1]];
+const MT=[520,640,380,560];
+function music(ch){clearInterval(mt);mb=0;const i=(ch||1)-1;
+  mt=setInterval(()=>{if(!AC||AC.state!=="running")return;const n=MP[i][mb%16];
+    if(n>=0)tone(MR[i]*MS[i][n],MT[i]/1000*1.7,"triangle",.045);
+    if(mb%4===0)tone(MR[i]/2,MT[i]/1000*3.2,"sine",.06);mb++},MT[i])}
+const _am=ambient;ambient=function(ch){_am(ch);music(ch)};
+
+/* ===== HOẠT ẢNH NHÂN VẬT ===== */
+const PP={h:"#2a1c0e",s:"#e8b98a",b:"#3b6ea8",p:"#33384a",k:"#111"};
+const HD=["..hhhhh..",".hhhhhhh.",".hsssssh.",".hsksksh.",".hsssssh.","..sssss..","..bbbbb..",".bbbbbbb."];
+const LI=["..ppppp..","..pp.pp..","..pp.pp..",".kkk.kkk."],LS=["..ppppp..",".pp...pp.","pp.....pp","kk.....kk"];
+const fr=(a,b,l)=>HD.concat([a,b,".bbbbbbb."],l);
+const FR={i:fr("sbbbbbbbs","sbbbbbbbs",LI),a:fr(".bbbbbbbs","sbbbbbbb.",LS),b:fr("sbbbbbbb.",".bbbbbbbs",LI)};
+function drawFrame(rows){let m=R(15,76,11,1,"#000",.35);rows.forEach((r,j)=>{let i=0;while(i<9){const c=r[i];if(c==="."){i++;continue}let k=i;while(k<9&&r[k]===c)k++;m+=R(16+i,61+j,k-i,1,PP[c]);i=k}});put("bob",m)}
+let wf=0,cf="";
+setInterval(()=>{const mv=$("me").classList.contains("walk");if(mv)wf++;const k=mv?((wf>>3)&1?"a":"b"):"i";if(k!==cf){cf=k;drawFrame(FR[k])}},33);
+
+/* ===== CÂU ĐỐ GẮN VỚI CỐT TRUYỆN ===== */
+function cab(){go(74,()=>{
+  if(S.pg[2]){say("Ngăn tủ thứ hai đã trống.");return}
+  note("Mai Thư làm thủ thư từ 1987 đến 2019.");
+  ask("cab","Tủ hồ sơ nhân viên",'Nhãn trên tủ: <em>“MAI THƯ. Nhận việc: 1987. Nghỉ việc: 2019.”</em><br>Mật mã gồm hai phần, mỗi phần hai chữ số: số năm bà đã làm thủ thư, rồi số năm kể từ khi bà nghỉ cho đến nay (năm 2026).',"4 chữ số","3207",
+    ["Số năm làm việc là hiệu của hai mốc năm trên nhãn.","2019 − 1987 = 32. Còn từ 2019 đến 2026 là bao nhiêu năm?","Phần hai là 7, viết thành 07. Ghép lại: 32 rồi 07."],
+    ()=>getPage(2,"SÁCH"))})}
+function gears(){go(20,()=>{
+  if(S.p3[1]){say("Bộ bánh răng quay êm, chỗ giấu kim giờ đã trống.");return}
+  ask("gear","Bộ bánh răng",'Bánh A có <b>7</b> răng, bánh B có <b>12</b> răng, bên dưới khắc dòng chữ “7 / 12”. Mỗi bánh có một dấu sơn đỏ, đang chạm nhau ở điểm ăn khớp.<br>Cần bao nhiêu vòng của A và của B để hai dấu sơn gặp lại nhau lần đầu? Nhập số vòng của A rồi số vòng của B, mỗi số hai chữ số.',"4 chữ số","1207",
+    ["Tìm số răng nhỏ nhất mà cả hai bánh cùng đi qua trọn số vòng.","Bội chung nhỏ nhất của 7 và 12 là 84 răng.","A quay 84 ÷ 7 = 12 vòng, B quay 84 ÷ 12 = 7 vòng. Viết thành 12 và 07."],
+    ()=>getPart(1,"Kim giờ"))})}
+
+/* ===== CHƯƠNG 4 ===== */
+const HS4=[[22,"calendar"],[64,"tape"],[104,"plaque"],[140,"altar"]];
+$("w3").insertAdjacentHTML("afterend",'<g id="w4" style="display:none"></g>');
+(function(){
+ const Co=(cx,cy,r,f,o)=>{let s="";for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y)+.5);s+=R(cx-w,cy+y,2*w+1,1,f,o)}return s};
+ let s=R(0,0,160,67,"#2b2019")+Co(80,34,34,"#ffd27a",.06);
+ for(let x=0;x<160;x+=8)s+=R(x,0,1,64,"#241a14");
+ s+=R(0,64,160,3,"#1a120e")+R(0,67,160,29,"#4a3524")+R(0,67,160,1,"#6a4a30");
+ for(let y=75;y<96;y+=7)s+=R(0,y,160,1,"#3a2a1c");
+ let c=R(10,18,24,30,"#d8cfa8")+R(10,18,24,5,"#8a3a2a")+R(21,16,2,2,"#888");
+ for(let i=0;i<5;i++)for(let j=0;j<7;j++)c+=R(12+j*3,26+i*4,2,2,"#7a6a52");
+ const t=R(48,54,34,3,"#7a5530")+R(48,54,34,1,"#a0723e")+R(51,57,3,10,"#5a3f26")+R(76,57,3,10,"#5a3f26")+R(54,46,22,8,"#3a3f52")+R(56,48,6,4,"#111")+R(68,48,6,4,"#111")+R(58,49,2,2,"#c9a21a")+R(70,49,2,2,"#c9a21a")+R(63,51,4,1,"#888");
+ let p=R(92,20,24,22,"#6a4a2a")+R(94,22,20,18,"#c9a21a")+R(96,24,16,14,"#8a6a1a");
+ for(let i=0;i<4;i++)p+=R(98,27+i*3,12-(i%2)*3,1,"#3a2a0a");
+ const a=R(128,64,26,3,"#6a6a78")+R(130,56,22,8,"#5a5a66")+Co(141,50,11,"#ffd27a",.1)+R(133,49,16,7,"#6a2a2a")+R(135,50,12,5,"#e8d8a8")+R(140,49,2,7,"#3a1a1a");
+ const q=(id,x,y)=>'<rect id="'+id+'" class="pu" x="'+x+'" y="'+y+'" width="2" height="2" fill="#ffd27a"/>';
+ const h=(f,b,x,y,w,hh)=>'<g class="hs" onclick="'+f+'()">'+b+'<rect class="gl" x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'"/></g>';
+ $("w4").innerHTML=s+h("calendar",c,8,14,28,36)+q("u-cal",21,11)+h("tape",t,46,44,38,24)+q("u-tape",63,40)+h("plaque",p,90,18,28,26)+q("u-plq",103,14)+h("altar",a,126,44,30,24)+q("u-alt",140,40);
+})();
+const r3=refresh;refresh=function(){r3();if(S.ch===4)refresh4()};
+function refresh4(){
+  $("keys").innerHTML=[1,2,3].map(i=>'<i class="'+(S.p4[i]?"on":"")+'"></i>').join("");
+  const n=Object.keys(S.p4).length;
+  $("u-cal").style.display=S.p4[1]?"none":"";$("u-tape").style.display=S.p4[2]?"none":"";$("u-plq").style.display=S.p4[3]?"none":"";
+  $("u-alt").style.display=n===3&&!S.done4?"":"none";
+}
+function getPart4(n){sfx.get();S.p4[n]="Mảnh trang "+n;refresh();show('<b>Bạn nhận được: Mảnh trang '+n+'</b><div>Một mảnh giấy ố vàng, khớp với chỗ khuyết ở gáy cuốn sách trên bệ đá.</div><button onclick="hide()">Tiếp tục</button>')}
+function startCh4(){
+  S.ch=4;["w1","w2","w3"].forEach(i=>$(i).style.display="none");$("w4").style.display="";px=20;tx=null;arr=null;refresh();
+  say("← → di chuyển · E tương tác · Esc tạm dừng và xem nhật ký manh mối.");
+  show('<b>CHƯƠNG 4 · PHÒNG CỦA MAI THƯ</b><div>Căn phòng nhỏ sau mặt đồng hồ còn nguyên như ngày bà rời đi: ấm, bụi, và đầy những điều chưa được nói ra. Giữa phòng, trên một bệ đá, là cuốn sách Khoa đã mượn lúc 00:07 và không bao giờ trả.<br>Gáy sách khuyết ba mảnh trang. Mỗi mảnh được cất sau một câu hỏi về chính câu chuyện bạn đã đi qua. Dấu hiệu của lời giải nằm khắp căn phòng: giá sách, ảnh, hộp nhạc, đồng hồ quả lắc.<br><em>Căn phòng rất rộng, hãy đi hết một lượt. Bấm Esc để xem Nhật ký manh mối.</em></div><button onclick="hide()">Bắt đầu</button>');
+  $("ov").querySelector(".x").remove();
+}
+const _s4=startCh4;startCh4=function(){UN=4;save();started=true;ambient(4);_s4()};
+function calendar(){go(92,()=>{
+  if(S.p4[1]){say("Tờ lịch tháng 12 chỉ còn những ngày mờ bụi.");return}
+  ask("cal","Tờ lịch tháng 12",'Tờ lịch cũ, các ngày bị bụi phủ mờ:<div class="mono" style="font-size:12px;letter-spacing:1px;line-height:1.35;white-space:pre">T2 T3 T4 T5 T6 T7 CN\n .  1  2  3  4  5  6\n 7  8  9 10 11 12 13\n14 15 16 17 18 19 20\n21 22 23 24 25 26 27\n28 29 30 31</div>Dòng bút chì bên dưới: <em>“Cộng tất cả những ngày rơi vào cùng một thứ trong tuần với ngày chị mất em.”</em>',"một số","70",
+    ["Ngày chị mất em là ngày nào? Xem Nhật ký manh mối (Esc).","Đó là ngày 7. Các ngày cùng thứ trong tuần cách nhau 7 ngày: 7, 14, 21, 28.","7 + 14 + 21 + 28 = 70."],()=>getPart4(1))})}
+function tape(){go(132,()=>{
+  if(S.p4[2]){say("Cuộn băng đã hết, chỉ còn tiếng rè rè.");return}
+  ask("tape","Máy ghi âm",'Cuộn băng cũ phát ra giọng bà Mai Thư:<br><em>“Khoa à, chị vẫn hay ngân giai điệu ru em bằng ba chiếc chuông trên tháp. Em còn nhớ tiếng cuối cùng không? Là chuông nào: Thấp, Vừa hay Cao?”</em>',"Thấp / Vừa / Cao","vua",
+    ["Giai điệu ở chiếc chuông đồng trong tháp. Xem Nhật ký manh mối (Esc).","Giai điệu gồm 6 tiếng. Hãy nhìn tiếng cuối cùng.","Tiếng cuối cùng là Vừa."],()=>getPart4(2))})}
+function plaque(){go(244,()=>{
+  if(S.p4[3]){say("Tấm bảng đồng đã bị bạn giải xong.");return}
+  ask("plq","Bảng đồng",'Tấm bảng đồng khắc: <em>“Năm nào chị mất em?”</em><br>Dòng chữ nhỏ bên dưới: <em>“Khi ấy chị đã làm thủ thư được đúng 12 năm.”</em>',"một năm","1999",
+    ["Chị Thư nhận việc năm nào? Xem Nhật ký manh mối (Esc).","Bà nhận việc năm 1987 và làm được 12 năm.","1987 + 12 = 1999."],()=>getPart4(3))})}
+function altar(){go(292,()=>{
+  const n=Object.keys(S.p4).length;
+  if(S.done4){say("Cuốn sách nằm yên trên bệ đá, ấm như vừa được ai nâng niu.");return}
+  if(n<3){say("Cuốn sách phủ bụi trên bệ đá. Gáy sách khuyết ba chỗ chờ mảnh trang. Bạn mới có "+n+"/3.");return}
+  ask("alt","Cuốn sách của Khoa",'Ba mảnh trang khớp vào gáy sách. Trên bìa hiện một dòng chữ mờ: <em>“Hãy mở sách vào đúng khoảnh khắc người mượn rời đi.”</em><br>Nhập ngày, tháng, giờ, phút, mỗi phần hai chữ số, viết liền nhau.',"8 chữ số","07120007",
+    ["Khoảnh khắc Khoa rời đi gồm ngày, tháng và giờ phút. Xem Nhật ký manh mối (Esc).","Ngày 7 tháng 12, lúc 00:07. Mỗi phần hai chữ số.","07, 12, 00, 07."],finale4)})}
+function finale4(){
+  S.done4=true;refresh();sfx.bell(0);setTimeout(()=>sfx.bell(1),600);setTimeout(()=>sfx.bell(2),1200);
+  const n=Object.keys(S.sec).length;
+  show((n>=3?'<b>Kết thúc thật · Giờ đã trả</b><div>Cuốn sách tự lật đến trang cuối. Ánh sáng tràn ra, và từ trong những dòng chữ, một cậu sinh viên bước ra, vẫn mặc chiếc áo của đêm mất điện năm ấy. Cậu nhìn tấm ảnh, nhìn cuốn sổ mượn sách, rồi khẽ nói: <em>“Em về muộn quá rồi, phải không chị?”</em><br>Một bàn tay vô hình đặt lên vai cậu. Trên bệ cửa sổ, chiếc đồng hồ điểm 00:07 lần cuối rồi chạy tiếp.</div><div>Sáng hôm sau, cuốn sách đã nằm đúng chỗ trên kệ, kèm một dòng bút chì: <em>“Đã trả. Cảm ơn chị.”</em></div>':'<b>Kết thúc · Cuốn sách khép lại</b><div>Ba mảnh trang hòa vào gáy sách. Trong tiếng chuông, bạn nghe thấy tiếng ai đó thở phào nhẹ nhõm, rồi mọi thứ im lặng. Đồng hồ chạy lại.<br>Nhưng bạn vẫn băn khoăn: Khoa đã đi đâu, và bà Mai Thư đã đợi ai suốt ngần ấy năm?</div><div><em>Bí mật đã tìm: '+n+'/3. Hãy tìm những góc khuất ở các chương trước để biết trọn vẹn câu chuyện.</em></div>')+'<b>HẾT</b><button onclick="showTitle()">Về màn hình chính</button>');
+  $("ov").querySelector(".x").remove();
+}
+function finale(){
+  sfx.bell(0);setTimeout(()=>sfx.bell(1),600);setTimeout(()=>sfx.bell(2),1200);
+  show('<b>Chương 3 · Đúng giờ</b><div>Kim đồng hồ bắt đầu chạy. Tiếng chuông đồng ngân vang khắp khuôn viên. Sau mặt đồng hồ, một cánh cửa gỗ nhỏ khẽ bật mở, lộ ra căn phòng sáng đèn vàng: nơi bà Mai Thư đã sống những năm cuối đời.</div><button onclick="startCh4()">Bước vào căn phòng (Chương 4)</button><button class="g" onclick="showTitle()">Về màn hình chính</button>');
+  $("ov").querySelector(".x").remove();
+}
+function fresh(){Object.assign(S,{ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,p4:{},done4:false,log:[],k:0,done:{},diary:false,clue:false,hint:{}});["w2","w3","w4"].forEach(i=>$(i).style.display="none");$("w1").style.display="";px=20;tx=null;arr=null;refresh()}
+function title(){
+  started=false;fresh();
+  show('<b style="font-size:21px;letter-spacing:3px">THƯ VIỆN ĐÊM CUỐI</b><div><em>Có những cuốn sách chưa được trả. Có những giờ chưa được sống.</em></div><button id="t1">▶ Bắt đầu</button><div class="row"><button class="g" id="t2">Chương 2</button><button class="g" id="t3">Chương 3</button><button class="g" id="t4">Chương 4</button></div><button class="g" id="ts">Âm thanh: '+(muted?"Tắt":"Bật")+'</button><div style="font-size:11px;color:#9a8fb0">Bí mật đã tìm: '+Object.keys(S.sec).length+'/3 · ← → đi · E tương tác · Esc tạm dừng</div>');
+  $("ov").querySelector(".x").remove();
+  $("t2").disabled=UN<2;$("t3").disabled=UN<3;$("t4").disabled=UN<4;
+  $("t1").onclick=()=>{ac();started=true;ambient(1);reset()};
+  [2,3,4].forEach(n=>$("t"+n).onclick=()=>{ac();fresh();lorePre(n);[0,0,startCh2,startCh3,startCh4][n]()});
+  $("ts").onclick=()=>{toggleMute();$("ts").textContent="Âm thanh: "+(muted?"Tắt":"Bật")};
+}
+
+/* ===== SỬA LỖI & BẢN ĐỒ CHƯƠNG 4 ===== */
+let WW=160;
+function showTitle(){title()}
+function fresh(){Object.assign(S,{ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,p4:{},done4:false,log:[],k:0,done:{},diary:false,clue:false,hint:{}});["w2","w3","w4"].forEach(i=>$(i).style.display="none");$("w1").style.display="";WW=160;$("cam").style.transform="none";px=20;tx=null;arr=null;refresh()}
+const _s4b=startCh4;startCh4=function(){WW=320;_s4b()};
+HS4.length=0;[[24,"shelf4"],[58,"photo"],[92,"calendar"],[132,"tape"],[166,"musicbox"],[204,"pend"],[244,"plaque"],[292,"altar"]].forEach(h=>HS4.push(h));
+(function(){
+ const Co=(cx,cy,r,f,o)=>{let s="";for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y)+.5);s+=R(cx-w,cy+y,2*w+1,1,f,o)}return s};
+ let s=R(0,0,320,67,"#2b2019")+Co(80,34,40,"#ffd27a",.05)+Co(240,34,40,"#ffd27a",.05);
+ for(let x=0;x<320;x+=8)s+=R(x,0,1,64,"#241a14");
+ s+=R(0,64,320,3,"#1a120e")+R(0,67,320,29,"#4a3524")+R(0,67,320,1,"#6a4a30");
+ for(let y=75;y<96;y+=7)s+=R(0,y,320,1,"#3a2a1c");
+ ["#8a7a2a","#7a3a2a","#3a6a82","#7a3a2a","#8a7a2a","#3a6a82"].forEach((c,i)=>{s+=R(147+i*7,84,5,5,c)});
+ s+='<text x="49" y="53" font-size="5" fill="#8a7a62" font-family="monospace">7/12</text><text x="11" y="17" font-size="5" fill="#8a7a62" font-family="monospace">1987</text><text x="197" y="13" font-size="4" fill="#8a7a62" font-family="monospace">00:07</text>';
+ const pal=["#8a4a32","#3f6a82","#9a8a42","#6a3f82","#4a7a4a"];
+ let sh=R(6,20,36,47,"#4a3320")+R(8,22,32,43,"#2a1c0e");
+ [36,50,64].forEach((yb,r)=>{for(let i=0;i<10;i++){const h=6+((i*5+r*3)%6);sh+=R(9+i*3,yb-h,2,h,pal[(i+r)%5])}sh+=R(8,yb,32,2,"#5a432b")});
+ const ph=R(48,24,20,18,"#6a4a2a")+R(50,26,16,14,"#d8cfa8")+C(55,31,1,"#3a2a1a")+R(54,33,3,6,"#3a2a1a")+C(61,33,1,"#3a2a1a")+R(60,35,3,4,"#3a2a1a");
+ let c=R(80,18,24,30,"#d8cfa8")+R(80,18,24,5,"#8a3a2a")+R(91,16,2,2,"#888");
+ for(let i=0;i<5;i++)for(let j=0;j<7;j++)c+=R(82+j*3,26+i*4,2,2,"#7a6a52");
+ const t=R(116,54,34,3,"#7a5530")+R(116,54,34,1,"#a0723e")+R(119,57,3,10,"#5a3f26")+R(144,57,3,10,"#5a3f26")+R(122,46,22,8,"#3a3f52")+R(124,48,6,4,"#111")+R(136,48,6,4,"#111")+R(126,49,2,2,"#c9a21a")+R(138,49,2,2,"#c9a21a")+R(131,51,4,1,"#888");
+ const mb=R(155,58,24,3,"#7a5530")+R(157,61,3,6,"#5a3f26")+R(174,61,3,6,"#5a3f26")+R(158,50,16,8,"#6a4a2a")+R(158,50,16,1,"#a0723e")+R(160,48,12,2,"#8a6a3a")+R(175,52,3,1,"#c9a21a");
+ const pd=R(196,16,16,50,"#5a3f26")+R(198,18,12,12,"#d8cfa8")+R(204,19,1,5,"#222")+R(205,22,2,1,"#8a3a2a")+R(204,32,1,22,"#c9a21a")+R(202,54,5,4,"#c9a21a");
+ let p=R(232,20,24,22,"#6a4a2a")+R(234,22,20,18,"#c9a21a")+R(236,24,16,14,"#8a6a1a");
+ for(let i=0;i<4;i++)p+=R(238,27+i*3,12-(i%2)*3,1,"#3a2a0a");
+ const a=R(280,64,26,3,"#6a6a78")+R(282,56,22,8,"#5a5a66")+Co(293,50,11,"#ffd27a",.1)+R(285,49,16,7,"#6a2a2a")+R(287,50,12,5,"#e8d8a8")+R(292,49,2,7,"#3a1a1a");
+ const q=(id,x,y)=>'<rect id="'+id+'" class="pu" x="'+x+'" y="'+y+'" width="2" height="2" fill="#ffd27a"/>';
+ const g=(f,b,x,y,w,h)=>'<g class="hs" onclick="'+f+'()">'+b+'<rect class="gl" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></g>';
+ $("w4").innerHTML=s+g("shelf4",sh,4,16,40,52)+g("photo",ph,46,22,24,22)+g("calendar",c,78,14,28,36)+q("u-cal",91,13)+g("tape",t,114,44,38,24)+q("u-tape",131,40)+g("musicbox",mb,153,46,28,22)+g("pend",pd,194,14,20,54)+g("plaque",p,230,18,28,26)+q("u-plq",243,15)+g("altar",a,278,44,30,24)+q("u-alt",292,40);
+})();
+function shelf4(){go(24,()=>{note("Thẻ nhân viên của Mai Thư: nhận việc năm 1987.");show('<b>Giá sách của bà</b><div>Giữa các gáy sách kẹp một tấm thẻ nhân viên cũ: <em>“MAI THƯ. Ngày nhận việc: 02/09/1987.”</em><br>Phía trên giá có khắc dòng số 1987.</div><button onclick="hide()">Đóng</button>')})}
+function photo(){go(58,()=>{note("Mặt sau tấm ảnh hai chị em ghi: 7/12. Đó là ngày Khoa rời đi.");show('<b>Tấm ảnh hai chị em</b><div>Bà Mai Thư thời trẻ và cậu em Khoa đứng trước cửa thư viện. Mặt sau, nét chữ run run: <em>“7/12. Chị sẽ đợi em ở đây.”</em></div><button onclick="hide()">Đóng</button>')})}
+function musicbox(){go(166,()=>{note("Hộp nhạc trong phòng ngân đúng giai điệu chuông: Cao, Thấp, Vừa, Thấp, Cao, Vừa.");say("Hộp nhạc cũ ngân lên một giai điệu quen thuộc. Sáu ô gạch dưới sàn như đang chỉ nhịp.");[2,0,1,0,2,1].forEach((n,i)=>setTimeout(()=>sfx.bell(n),i*600))})}
+function pend(){go(204,()=>{note("Đồng hồ quả lắc trong phòng dừng ở 00:07.");show('<b>Đồng hồ quả lắc</b><div>Quả lắc đã ngừng đung đưa từ lâu. Hai kim dừng lại ở <b>00:07</b>, khoảnh khắc mọi thứ ngưng đọng.</div><button onclick="hide()">Đóng</button>')})}
 
 refresh();title();
 </script>
