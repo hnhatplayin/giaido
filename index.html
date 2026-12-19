@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thư viện đêm cuối</title>
+<meta name="claude:search" content="Game point-and-click đồ họa pixel art, di chuyển bằng phím, ba chương bằng tiếng Việt. Bạn bị nhốt trong thư viện lúc nửa đêm, bấm vào đồ vật trong tranh (bàn thủ thư, máy tính, bảng đèn, kệ sách, cửa) để giải ba câu đố, gom ba mảnh chìa và thoát ra. Có nhân vật đi lại, hai kết thúc. Giống thể loại escape room.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1e6d0;--ink:#2a2118;--acc:#a8561a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14110d;--ink:#eadfcb;--acc:#e0913f}}
+:root[data-theme="dark"]{--bg:#14110d;--ink:#eadfcb;--acc:#e0913f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Courier New",ui-monospace,monospace;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:780px;padding:16px}
+h1{font-size:18px;margin:0 0 14px;color:var(--acc);letter-spacing:2px;text-shadow:2px 2px 0 #0004}
+.stage{position:relative;overflow:hidden;background:#10141f;aspect-ratio:5/3;user-select:none;-webkit-user-select:none;border:4px solid #2a2133;box-shadow:0 0 0 4px #0d0a14,6px 6px 0 4px #0005}
+svg{width:100%;height:100%;display:block}
+.hs{cursor:pointer}.hs .gl{fill:none;stroke:#ffd27a;stroke-width:1;opacity:0}.hs:hover .gl{opacity:1}
+.pu{animation:pu 1s steps(2) infinite}@keyframes pu{50%{opacity:0}}
+.hs.near .gl{opacity:1}.kb{position:absolute;top:8px;right:10px;background:#1a1428;border:2px solid #e0b030;color:#f3e9c6;font-size:12px;padding:2px 8px;display:none}
+#me.walk #bob{animation:bob .22s steps(1) infinite}@keyframes bob{50%{transform:translateY(-1px)}}
+.hud{position:absolute;top:8px;left:10px;display:flex;gap:6px}
+.hud i{width:12px;height:12px;border:2px solid #e0b030;background:#0006}.hud i.on{background:#e0b030}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:#1a1428;border-top:3px solid #e0b030;color:#f3e9c6;font-size:13px;line-height:1.45;min-height:40px}
+.ov{position:absolute;inset:0;background:#120e1cf5;color:#f3e9c6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 18px;overflow:auto;text-align:center;font-size:14px}
+.ov[hidden]{display:none}
+.ov b{color:#e0b030;font-size:16px}
+.ov button,.ov input{font:inherit;border-radius:0;padding:7px 14px;border:2px solid #e0b030;background:#120e1c;color:#f3e9c6}
+.ov button{cursor:pointer;box-shadow:0 3px 0 #000}.ov button:hover{background:#e0b030;color:#120e1c}.ov button:active{transform:translateY(3px);box-shadow:none}
+.ov button.g{border-color:#4a4458;color:#9a8fb0;font-size:12px;padding:4px 10px}
+.ov .x{position:absolute;top:8px;right:10px;padding:1px 8px;border-color:#4a4458;color:#9a8fb0}
+.ov input{width:150px;text-align:center}
+.row{display:flex;gap:8px}
+.msg{min-height:20px;color:#e0b030;font-size:13px}
+.mono{font:bold 26px "Courier New",monospace;letter-spacing:5px;color:#3ddc84}
+.lamps{display:flex;gap:10px}.lamps button{width:54px;height:42px;border:3px solid #000;color:#fff;text-shadow:1px 1px 0 #000;padding:0}
+.lamps button.used{opacity:.25}
+@media (max-width:520px){.ov{font-size:12px;gap:5px;padding:10px}.mono{font-size:19px}.cap{font-size:12px}}
+.lg{display:grid;grid-template-columns:repeat(3,44px);gap:4px}.lg button{width:44px;height:44px;padding:0;border:2px solid #000;box-shadow:none}.lg button:hover{filter:brightness(1.2);color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>THƯ VIỆN ĐÊM CUỐI</h1>
+<div class="stage">
+<svg viewBox="0 0 160 96" shape-rendering="crispEdges" role="img" aria-label="Phòng thư viện pixel ban đêm">
+<g id="w1"><g id="bgl"></g>
+<g class="hs" onclick="win()"><g id="a-win"></g><rect class="gl" x="4" y="11" width="26" height="30"/></g>
+<g class="hs" onclick="shelf()"><g id="a-shelf"></g><rect class="gl" x="30" y="14" width="32" height="56"/></g>
+<rect id="p-book" class="pu" x="44" y="29" width="2" height="2" fill="#ffd27a"/>
+<g class="hs" onclick="lampGo()"><g id="a-pan"></g>
+<rect id="l0" x="69" y="20" width="4" height="4" fill="#7b3fa0"/><rect id="l1" x="75" y="20" width="4" height="4" fill="#c9a21a"/><rect id="l2" x="81" y="20" width="4" height="4" fill="#2f8f4e"/><rect id="l3" x="87" y="20" width="4" height="4" fill="#2764b5"/>
+<rect class="gl" x="64" y="14" width="31" height="22"/></g>
+<rect id="p-lamp" class="pu" x="79" y="11" width="2" height="2" fill="#ffd27a"/>
+<g class="hs" onclick="deskGo()"><g id="a-desk"></g><rect id="dopen" x="72" y="54" width="17" height="9" fill="#ffd27a" opacity="0"/><rect class="gl" x="62" y="39" width="35" height="29"/></g>
+<rect id="p-desk" class="pu" x="77" y="36" width="2" height="2" fill="#ffd27a"/>
+<g class="hs" onclick="pcGo()"><g id="a-pc"></g><rect id="mon" x="106" y="39" width="16" height="11" fill="#0b1a12"/><g id="a-pcl"></g><rect class="gl" x="97" y="35" width="34" height="33"/></g>
+<rect id="p-pc" class="pu" x="113" y="32" width="2" height="2" fill="#ffd27a"/>
+<g class="hs" onclick="doorGo()"><g id="a-door"></g><rect id="kh0" x="141" y="47" width="2" height="3"/><rect id="kh1" x="145" y="47" width="2" height="3"/><rect id="kh2" x="149" y="47" width="2" height="3"/><rect class="gl" x="134" y="30" width="24" height="39"/></g>
+<rect id="p-door" class="pu" x="145" y="26" width="2" height="2" fill="#ffd27a"/>
+</g><g id="w2" style="display:none"></g><g id="w3" style="display:none"></g><g id="me" style="transform:translateX(0)"><g id="flip" style="transform-origin:20px 0"><g id="bob"></g></g></g>
+</svg>
+<div class="hud" id="keys"></div><div class="kb" id="kb">[E] Tương tác</div>
+<div class="cap" id="cap"></div>
+<div class="ov" id="ov" hidden></div>
+</div>
+</main>
+<script>
+const S={ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,k:0,done:{},diary:false,clue:false,hint:{}};
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
+const say=t=>{$("cap").innerHTML=t};
+function show(h){const o=$("ov");o.innerHTML='<button class="x" onclick="hide()">✕</button>'+h;o.hidden=false;const f=o.querySelector("button:not(.x)");if(f&&!o.querySelector("input"))f.focus()}
+function hide(){$("ov").hidden=true}
+
+const R=(x,y,w,h,f,o)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';
+const C=(cx,cy,r,f)=>{let s="";for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y)+.5);s+=R(cx-w,cy+y,2*w+1,1,f)}return s};
+const put=(id,h)=>{$(id).innerHTML=h};
+(function(){
+ let s=R(0,0,160,67,"#1b2236");
+ for(let y=4,r=0;y<67;y+=4,r++){s+=R(0,y-1,160,1,"#151b2c");for(let x=(r%2)*6;x<160;x+=12)s+=R(x,y-4,1,3,"#151b2c")}
+ s+=R(0,64,160,3,"#2a2133")+R(0,64,160,1,"#3a2f47")+R(0,67,160,29,"#3b2b1c")+R(0,67,160,1,"#5a432b");
+ for(let y=74,r=0;y<96;y+=7,r++){s+=R(0,y,160,1,"#2a1e12");for(let x=(r%2)*17+5;x<160;x+=34)s+=R(x,y+1,1,6,"#2a1e12")}
+ for(let y=67;y<92;y++)s+=R(Math.round(8+(y-67)*.8),y,22,1,"#f3e9c6",.07);
+ put("bgl",s);
+ put("a-win",R(4,39,26,2,"#5a432b")+R(6,13,22,26,"#4a3320")+R(8,15,18,22,"#0b1226")+R(8,15,18,5,"#101a38")+C(21,22,3,"#f3e9c6")+R(20,21,1,1,"#d8cfa8")+R(11,18,1,1,"#fff")+R(13,31,1,1,"#9fb4ff")+R(24,33,1,1,"#fff")+R(16,15,2,22,"#4a3320")+R(8,25,18,2,"#4a3320"));
+ let b=R(32,16,28,52,"#4a3320")+R(34,18,24,48,"#2a1c0e");
+ const pal=["#8a4a32","#3f6a82","#9a8a42","#6a3f82","#4a7a4a"];
+ [29,42,55,66].forEach((yb,r)=>{for(let i=0;i<7;i++){const h=6+((i*5+r*3)%5);b+=R(35+i*3,yb-h,2,h,pal[(i+r)%5])+R(35+i*3,yb-h,2,1,"#ffffff33")}b+=R(34,yb,24,2,"#5a432b")});
+ put("a-shelf",b+R(44,32,2,10,"#e0b030")+R(44,32,2,1,"#fff6"));
+ put("a-pan",R(66,16,27,14,"#2b3347")+R(67,17,25,12,"#161b27")+R(66,16,27,1,"#3a4560")+R(78,30,2,4,"#333a4a"));
+ put("a-desk",R(64,51,30,3,"#7a5530")+R(64,51,30,1,"#a0723e")+R(66,54,3,13,"#5a3f26")+R(89,54,3,13,"#5a3f26")+R(72,54,17,9,"#5a3f26")+R(72,54,17,1,"#3a2814")+R(72,62,17,1,"#3a2814")+R(78,57,5,3,"#e0b030")+R(66,50,16,1,"#ffd27a",.25)+R(70,43,8,2,"#c9a21a")+R(69,45,10,2,"#c9a21a")+R(71,41,6,2,"#e0b030")+R(73,47,2,3,"#888")+R(71,50,6,1,"#888")+R(84,49,6,2,"#f3e9c6"));
+ put("a-pc",R(99,54,30,3,"#7a5530")+R(99,54,30,1,"#a0723e")+R(101,57,3,10,"#5a3f26")+R(124,57,3,10,"#5a3f26")+R(104,37,20,15,"#2b2f3a")+R(112,52,4,2,"#2b2f3a")+R(107,53,10,1,"#555")+R(119,53,3,1,"#888"));
+ put("a-pcl",R(108,41,8,1,"#3ddc84")+R(108,43,11,1,"#3ddc84")+R(108,45,6,1,"#3ddc84")+R(108,47,9,1,"#3ddc84"));
+ put("a-door",R(136,32,20,35,"#2a1c0e")+R(138,34,16,33,"#5a3f26")+R(140,37,5,8,"#4a331f")+R(147,37,5,8,"#4a331f")+R(140,52,5,13,"#4a331f")+R(147,52,5,13,"#4a331f")+R(139,46,14,5,"#2a1c0e")+R(151,57,2,2,"#e0b030")+R(138,34,1,33,"#ffffff1a"));
+ const P={h:"#2a1c0e",s:"#e8b98a",b:"#3b6ea8",p:"#33384a",k:"#111"};
+ const rows=["..hhhhh..",".hhhhhhh.",".hsssssh.",".hsksksh.",".hsssssh.","..sssss..","..bbbbb..",".bbbbbbb.","sbbbbbbbs","sbbbbbbbs",".bbbbbbb.","..ppppp..","..pp.pp..","..pp.pp..",".kkk.kkk."];
+ let m=R(15,76,11,1,"#000",.35);
+ rows.forEach((r,j)=>{let i=0;while(i<9){const c=r[i];if(c==="."){i++;continue}let k=i;while(k<9&&r[k]===c)k++;m+=R(16+i,61+j,k-i,1,P[c]);i=k}});
+ put("bob",m);
+})();
+
+function refresh(){
+  $("keys").innerHTML=[0,1,2].map(i=>'<i class="'+(i<S.k?"on":"")+'"></i>').join("");
+  [0,1,2].forEach(i=>$("kh"+i).setAttribute("fill",i<S.k?"#ffd27a":"#0d0905"));
+  $("dopen").setAttribute("opacity",S.done.desk?.7:0);
+  [0,1,2,3].forEach(i=>$("l"+i).setAttribute("opacity",S.done.lamp?1:.4));
+  $("mon").setAttribute("fill",S.done.pc?"#1f7a48":"#0b1a12");
+  $("p-desk").style.display=S.done.desk?"none":"";
+  $("p-pc").style.display=S.done.pc?"none":"";
+  $("p-lamp").style.display=S.done.lamp?"none":"";
+  $("p-book").style.display=S.clue?"none":"";
+  $("p-door").style.display=S.k>=3?"":"none";
+}
+function hintBind(id,list){$("hi").onclick=()=>{const i=Math.min(S.hint[id]||0,list.length-1);S.hint[id]=(S.hint[id]||0)+1;$("msg").textContent="Gợi ý: "+list[i]}}
+function ask(id,head,body,ph,ok,hints,done){
+  show('<b>'+head+'</b><div>'+body+'</div><div class="row"><input id="in" placeholder="'+ph+'" autocomplete="off"><button id="go">Thử</button></div><div id="msg" class="msg"></div><button id="hi" class="g">Xin gợi ý</button>');
+  const f=()=>{const v=norm($("in").value);(Array.isArray(ok)?ok.includes(v):v===ok)?done():$("msg").textContent="Không có gì xảy ra. Sai rồi."};
+  $("go").onclick=f;$("in").onkeydown=e=>{if(e.key==="Enter")f()};hintBind(id,hints);
+}
+
+function intro(){
+  say("← → hoặc A D để đi, E / Space để tương tác. Cũng có thể bấm chuột vào đồ vật.");
+  show('<b>00:07</b><div>Bạn ngủ gục trong thư viện trường. Khi tỉnh dậy, đèn đã tắt và cửa chính đã khóa.<br>Mẩu giấy trên cửa: <em>“Cửa chỉ mở với ba mảnh chìa. Thư viện chỉ nhả ra cho người biết đọc.”</em></div><button onclick="hide()">Bắt đầu tìm chìa</button>');
+  $("ov").querySelector(".x").remove();
+}
+
+function win(){go(20,()=>say("Trăng treo lơ lửng ngoài cửa sổ. Khung cửa đã bị khóa chặt từ bên ngoài."))}
+function shelf(){go(46,()=>{
+  if(!S.clue){S.clue=true;refresh();say("Một cuốn <b>Julius Caesar</b> nhô ra khỏi hàng, kẹp mẩu giấy: <em>“Muốn đọc tin của tôi, hãy lùi mỗi chữ 3 bước trong bảng chữ cái.”</em>")}
+  else say("Hàng sách im lặng. Mẩu giấy trong cuốn Julius Caesar nói: lùi mỗi chữ 3 bước.")})}
+
+function deskGo(){go(87,()=>{
+  if(S.done.desk){S.diary?say("Ngăn kéo trống. Cuốn nhật ký vẫn nằm trên bàn."):show('<b>Nhật ký của thủ thư</b><button onclick="diary()">Đọc</button><button class="g" onclick="hide()">Để đó</button>');return}
+  ask("desk","Ngăn kéo khóa mã","Ghi chú của thủ thư: <em>“Mật mã dễ nhớ lắm: số ngày trong một tuần, số tháng trong một năm, rồi số mùa.”</em>","3 chữ số","7124",
+    ["Đếm số ngày, số tháng, số mùa rồi ghép lại.","Một tuần có 7 ngày, một năm có 12 tháng. Còn mùa?","Ghép ba số liền nhau, không có dấu cách."],
+    ()=>{S.k++;S.done.desk=1;refresh();show('<b>Cạch!</b><div>Ngăn kéo mở. Bên trong có <b>mảnh chìa thứ nhất</b>, nằm trên một cuốn nhật ký bìa da.</div><button onclick="diary()">Đọc nhật ký</button><button class="g" onclick="hide()">Cất chìa, đi tiếp</button>')})})}
+function diary(){S.diary=true;show('<b>Nhật ký</b><div><em>“Hôm nay lại có đứa sinh viên ngủ quên. Tôi không nỡ gọi dậy. Tôi giấu chìa vào ba chỗ để nó phải động não một chút. Thư viện là nơi dạy người ta kiên nhẫn mà.”</em></div><div>Bạn khẽ mỉm cười. Có vẻ bà chưa từng rời đi.</div><button onclick="hide()">Đóng</button>')}
+
+function pcGo(){go(114,()=>{
+  if(S.done.pc){say("Màn hình sáng xanh: truy cập thành công.");return}
+  ask("pc","Máy tính tra cứu",'Màn hình hiện một dòng mã:<div class="mono">WKXYLHQ</div>'+(S.clue?"Mẩu giấy từ cuốn Julius Caesar: lùi mỗi chữ 3 bước.":"Có vẻ cần một manh mối ở đâu đó trong phòng."),"Mật khẩu","thuvien",
+    ["Mỗi chữ bị đẩy tới 3 bước, bạn cần đẩy ngược lại.","Lùi 3 bước: W thành T, K thành H.","Kết quả là một từ tiếng Việt không dấu, tên nơi bạn đang đứng."],
+    ()=>{S.k++;S.done.pc=1;refresh();hide();say("Màn hình chớp sáng. Ổ đọc thẻ nhả ra <b>mảnh chìa thứ hai</b>.")})})}
+
+function lampGo(){go(72,()=>{
+  if(S.done.lamp){say("Bốn đèn vẫn sáng rực.");return}
+  const C={"Tím":"#7b3fa0","Vàng":"#c9a21a","Lục":"#2f8f4e","Lam":"#2764b5"},T=["Tím","Vàng","Lục","Lam"];let q=[];
+  show('<b>Bảng đèn</b><div><em>“Lam bật cuối cùng. Vàng bật ngay sau Tím. Lục bật sau Vàng.”</em></div><div class="lamps" id="lb"></div><div id="sq" class="msg"></div><div id="msg" class="msg"></div><button id="hi" class="g">Xin gợi ý</button>');
+  Object.keys(C).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.style.background=C[n];
+    b.onclick=()=>{if(q.includes(n))return;q.push(n);b.classList.add("used");$("sq").textContent=q.join(" → ");
+      if(q.length===4){if(q.every((x,i)=>x===T[i])){S.k++;S.done.lamp=1;refresh();hide();say("Cả bốn đèn sáng rực. Một hộc nhỏ bật mở, bên trong là <b>mảnh chìa thứ ba</b>.")}
+      else{$("msg").textContent="Đèn tắt phụt. Sai thứ tự, thử lại.";q=[];$("sq").textContent="";document.querySelectorAll("#lb button").forEach(x=>x.classList.remove("used"))}}};
+    $("lb").appendChild(b)});
+  hintBind("lamp",["Lam chắc chắn ở cuối. Còn Tím, Vàng, Lục?","Vàng đứng liền sau Tím, rồi Lục đứng sau Vàng.","Thứ tự đầy đủ: Tím, Vàng, Lục, Lam."]);
+})}
+
+function doorGo(){go(146,()=>{
+  if(S.k<3){say("Cánh cửa có ba lỗ khóa. Bạn mới có "+S.k+"/3 mảnh chìa.");return}
+  if(S.diary)show('<b>Chương 1 · Người giữ sách</b><div>Ba mảnh chìa khớp vào ba lỗ khóa. Trước khi bước ra, bạn đặt cuốn nhật ký về chỗ cũ và khẽ nói “cảm ơn”. Đâu đó trong bóng tối, một trang giấy lật nhẹ như tiếng cười.<br>Sáng hôm sau, đèn bàn thủ thư vẫn sáng dù cả tòa nhà mất điện.</div><div><em>Bạn đã hiểu câu chuyện của thư viện.</em></div><button onclick="startCh2()">Xuống tầng hầm sáng đèn (Chương 2)</button><button class="g" onclick="reset()">Chơi lại</button>');
+  else show('<b>Chương 1 · Thoát thân</b><div>Ba mảnh chìa khớp vào ba lỗ khóa. Bạn chạy ra ngoài, tim vẫn đập thình thịch. Trong túi áo vẫn còn một mảnh giấy lạ chưa kịp đọc.</div><div><em>Bạn thoát ra rồi, nhưng vẫn còn một bí mật trong ngăn kéo. Chơi lại và đọc cuốn nhật ký xem.</em></div><button onclick="startCh2()">Xuống tầng hầm sáng đèn (Chương 2)</button><button class="g" onclick="reset()">Chơi lại</button>');
+  $("ov").querySelector(".x").remove();
+})}
+function reset(){Object.assign(S,{ch:1,pg:{},order:[],chart:false,done2:false,p3:{},done3:false,k:0,done:{},diary:false,clue:false,hint:{}});$("w1").style.display="";$("w2").style.display="none";$("w3").style.display="none";px=20;tx=null;arr=null;refresh();intro()}
+let px=20,tx=null,arr=null,face=1;const KD={};
+const HS1=[[20,"win"],[46,"shelf"],[72,"lampGo"],[87,"deskGo"],[114,"pcGo"],[146,"doorGo"]];
+const HS2=[[18,"poster"],[48,"signal"],[74,"cab"],[108,"board"],[142,"chest"]];
+function near(){const L=S.ch===2?HS2:HS1;let b=null,d=9;L.forEach(h=>{const e=Math.abs(h[0]-px);if(e<d){d=e;b=h}});return b}
+function go(x,fn){hide();tx=x;arr=fn}
+addEventListener("keydown",e=>{
+  const k=e.key;
+  if(!$("ov").hidden){if(k==="Escape")hide();return}
+  if(["ArrowLeft","ArrowRight"," ","Enter"].includes(k))e.preventDefault();
+  KD[k.toLowerCase()]=1;
+  if((k==="e"||k==="E"||k===" "||k==="Enter")&&!e.repeat){const n=near();if(n)window[n[1]]()}
+});
+addEventListener("keyup",e=>{delete KD[e.key.toLowerCase()]});
+setInterval(()=>{
+  const m=$("me");
+  if(!$("ov").hidden){m.classList.remove("walk");return}
+  const dir=(KD.arrowright||KD.d?1:0)-(KD.arrowleft||KD.a?1:0);let mv=false;
+  if(dir){tx=null;arr=null;px=Math.max(8,Math.min(152,px+dir*1.4));face=dir;mv=true}
+  else if(tx!==null){const d=tx-px;if(Math.abs(d)<=1.4){px=tx;tx=null;const f=arr;arr=null;if(f)f()}else{px+=Math.sign(d)*1.4;face=Math.sign(d);mv=true}}
+  m.style.transform="translateX("+(px-20)+"px)";$("flip").style.transform="scaleX("+face+")";m.classList.toggle("walk",mv);
+  const n=near();document.querySelectorAll(".hs.near").forEach(x=>x.classList.remove("near"));
+  if(n){const el=document.querySelector('.hs[onclick="'+n[1]+'()"]');if(el)el.classList.add("near")}
+  $("kb").style.display=n&&!mv&&$("ov").hidden?"block":"none";
+},33);
+
+(function(){
+ let s=R(0,0,160,67,"#171a24")+R(0,8,160,3,"#2c3140")+R(0,8,160,1,"#3b4256")+R(150,0,4,67,"#252a38")+R(0,64,160,3,"#202330")+R(0,67,160,29,"#262932")+R(0,67,160,1,"#3b4256");
+ for(let x=0;x<160;x+=16)s+=R(x,67,1,29,"#1b1d26");
+ for(let y=78;y<96;y+=10)s+=R(0,y,160,1,"#1b1d26");
+ let p=R(8,22,20,26,"#8a7a52")+R(9,23,18,24,"#d8cfa8")+R(10,24,16,3,"#8a3a2a");
+ for(let i=0;i<4;i++){let x=11;for(let j=0;j<4;j++){const w=(i+j)%2?2:1;p+=R(x,29+i*4,w,1,"#3a2f1f");x+=w+2}}
+ const lp=R(48,0,1,24,"#555")+R(44,24,9,3,"#3a3f52")+R(45,27,7,4,"#c9a21a")+R(46,28,5,2,"#ffe9a0");
+ let c=R(62,34,24,33,"#4a5266")+R(62,34,24,1,"#6a7690");
+ for(let i=0;i<4;i++){const y=36+i*8;c+=R(64,y,20,7,"#3a4155")+R(72,y+3,4,1,"#c9a21a")+R(66,y+2,3,3,"#d8cfa8")}
+ c+='<rect id="cabopen" x="64" y="44" width="20" height="7" fill="#ffd27a" opacity="0"/>';
+ let b=R(94,20,28,26,"#5a3f26")+R(96,22,24,22,"#1d2b24")+R(96,44,24,2,"#6a4a2a");
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++)b+=R(99+i*7,25+j*6,3,1,"#cfe9d6");
+ const ch=R(131,52,22,5,"#7a5530")+R(132,57,20,10,"#6a4a2a")+R(136,52,2,15,"#c9a21a")+R(146,52,2,15,"#c9a21a")+R(141,58,4,4,"#e0b030");
+ const q=(id,x,y)=>'<rect id="'+id+'" class="pu" x="'+x+'" y="'+y+'" width="2" height="2" fill="#ffd27a"/>';
+ const g=(f,body,x,y,w,h)=>'<g class="hs" onclick="'+f+'()">'+body+'<rect class="gl" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></g>';
+ $("w2").innerHTML=s+g("poster",p,6,20,24,30)+q("q-poster",17,16)+g("signal",lp,42,22,14,12)+q("q-sig",47,19)+g("cab",c,60,32,28,37)+q("q-cab",73,29)+g("board",b,92,18,32,30)+q("q-brd",107,14)+g("chest",ch,129,50,26,19)+q("q-chest",141,45);
+})();
+
+const r1=refresh;
+refresh=function(){r1();if(S.ch===2)refresh2()};
+function refresh2(){
+  $("keys").innerHTML=[1,2,3].map(i=>'<i class="'+(S.pg[i]?"on":"")+'"></i>').join("");
+  const all=S.pg[1]&&S.pg[2]&&S.pg[3];
+  $("q-poster").style.display=S.chart?"none":"";
+  $("q-sig").style.display=S.pg[1]?"none":"";
+  $("q-cab").style.display=S.pg[2]?"none":"";
+  $("q-brd").style.display=S.pg[3]?"none":"";
+  $("q-chest").style.display=all&&!S.done2?"":"none";
+  $("cabopen").setAttribute("opacity",S.pg[2]?.7:0);
+}
+function getPage(n,w){S.pg[n]=w;S.order.push(n);refresh();show('<b>Trang nhật ký số '+n+'</b><div class="mono">'+w+'</div><div>Bạn cất trang giấy vào túi.</div><button onclick="hide()">Tiếp tục</button>')}
+function startCh2(){
+  S.ch=2;$("w1").style.display="none";$("w2").style.display="";px=20;tx=null;arr=null;refresh();
+  say("← → di chuyển · E hoặc Space tương tác · Esc đóng cửa sổ.");
+  show('<b>CHƯƠNG 2 · KHO LƯU TRỮ</b><div>Cầu thang dẫn xuống một tầng hầm đầy hồ sơ. Cửa trên đầu cầu thang đóng sập lại sau lưng bạn.<br>Giữa phòng có một chiếc rương. Trên nắp khắc dòng chữ: <em>“Ba trang giấy, một câu nói.”</em></div><div>Điều khiển: ← → hoặc A D để đi, E / Space để tương tác.</div><button onclick="hide()">Bắt đầu</button>');
+  $("ov").querySelector(".x").remove();
+}
+function poster(){go(18,()=>{S.chart=true;show('<b>Bảng mã Morse</b><div class="mono" style="font-size:15px;letter-spacing:2px;line-height:1.7">1 .----&nbsp; 2 ..---<br>3 ...--&nbsp; 4 ....-<br>5 .....&nbsp; 6 -....<br>7 --...&nbsp; 8 ---..<br>9 ----.&nbsp; 0 -----</div><div>Chấm là tín hiệu ngắn, gạch là tín hiệu dài.</div>')})}
+function signal(){go(48,()=>{
+  if(S.pg[1]){say("Chân đèn trống. Bóng đèn vẫn nhấp nháy đều đặn.");return}
+  ask("sig","Đèn tín hiệu",'Bóng đèn nhấp nháy theo nhịp. Bạn ghi lại từng nhóm:<div class="mono" style="font-size:18px;letter-spacing:3px">..--- --... .....</div>'+(S.chart?"Mỗi nhóm là một chữ số.":"Bạn chưa có bảng mã để dịch."),"3 chữ số","275",
+    ["Mỗi nhóm 5 tín hiệu là một chữ số. Cần bảng mã Morse ở đâu đó trong phòng.","Nhóm đầu ..--- là số 2. Dịch tiếp hai nhóm còn lại.","Kết quả là ba chữ số liền nhau."],
+    ()=>getPage(1,"TRẢ"))})}
+function cab(){go(74,()=>{
+  if(S.pg[2]){say("Ngăn tủ thứ hai đã trống.");return}
+  ask("cab","Tủ hồ sơ khóa số",'Nhãn các ngăn:<div class="mono" style="font-size:18px;letter-spacing:2px">2 · 6 · 12 · 20 · 30 · ? · ?</div>Mã là hai số kế tiếp nối liền nhau (4 chữ số).',"4 chữ số","4256",
+    ["Xem hiệu giữa các số liên tiếp: 4, 6, 8, 10…","Hiệu tăng thêm 2 mỗi lần, nên hai hiệu tiếp theo là 12 và 14.","30 + 12 = 42 và 42 + 14 = 56. Ghép lại thành mã."],
+    ()=>getPage(2,"SÁCH"))})}
+function board(){go(108,()=>{
+  if(S.pg[3]){say("Bảng đen chỉ còn vết phấn mờ.");return}
+  ask("brd","Bảng đen",'Một ô vuông số bị lem phấn:<div class="mono" style="font-size:20px;letter-spacing:3px;line-height:1.5">8 ? 6<br>? 5 ?<br>4 ? 2</div>Mọi hàng, cột và đường chéo có cùng tổng. Nhập 4 số còn thiếu, đọc từ trái sang phải, từ trên xuống dưới.',"4 chữ số","1379",
+    ["Tìm tổng chung từ một đường chéo đã đủ ba số.","Đường chéo 8 + 5 + 2 = 15. Hàng trên: 8 + ? + 6 = 15.","Bốn ô trống theo thứ tự đọc là 1, 3, 7, 9."],
+    ()=>getPage(3,"NHÉ"))})}
+function chest(){go(142,()=>{
+  const n=Object.keys(S.pg).length;
+  if(S.done2){say("Rương đã mở. Cầu thang phía sau dẫn lên mặt đất.");return}
+  if(n<3){say("Rương khóa chặt, chỉ có một ô nhập chữ trên nắp. Bạn mới có "+n+"/3 trang giấy.");return}
+  const list=S.order.map(i=>"Trang "+i+": "+S.pg[i]).join("<br>");
+  ask("chest","Rương của thủ thư","Ba trang giấy của bạn:<br>"+list+"<br>Ghép thành câu theo đúng thứ tự trang (không cần dấu).","câu trên nắp","trasachnhe",
+    ["Sắp các trang theo số trang, từ nhỏ đến lớn.","Trang 1 đứng đầu, rồi đến trang 2, trang 3.","Câu gồm ba từ: TRẢ, SÁCH, NHÉ."],
+    ()=>{S.done2=true;refresh();show('<b>Chương 2 · Trả sách nhé</b><div>Rương bật mở. Bên trong không có kho báu, chỉ có một cuốn sổ mượn sách cũ và dòng chữ của bà thủ thư:<br><em>“Cảm ơn con đã kiên nhẫn đọc hết. Giờ thì về ngủ đi, nhớ trả sách đúng hạn nhé.”</em></div><div>Cầu thang phía sau bật sáng dẫn lên mặt đất. Trời đã tảng sáng.</div><b>Hết chương 2</b><button onclick="startCh3()">Leo lên tháp đồng hồ (Chương 3)</button><button class="g" onclick="reset()">Chơi lại từ đầu</button>');$("ov").querySelector(".x").remove()})})}
+
+const HS3=[[20,"gears"],[51,"bell"],[80,"clock"],[110,"lights"]];
+(function(){
+ let s=R(0,0,160,67,"#201a16")+R(0,64,160,3,"#2a2119")+R(0,67,160,29,"#3a2c1e")+R(0,67,160,1,"#5a432b");
+ for(let x=5;x<160;x+=10)s+=R(x,0,1,64,"#18130f");
+ for(let y=74;y<96;y+=7)s+=R(0,y,160,1,"#2a1e12");
+ s+=R(136,22,16,26,"#4a3320")+R(138,24,12,22,"#6a8fbf")+R(138,24,12,6,"#e8a87c")+R(143,24,2,22,"#4a3320")+R(134,48,20,2,"#5a432b");
+ let c=C(80,30,15,"#3a2f22")+C(80,30,13,"#d8cfa8")+C(80,30,12,"#ece3c4");
+ for(let k=0;k<12;k++){const x=80+Math.round(10*Math.sin(k*Math.PI/6)),y=30-Math.round(10*Math.cos(k*Math.PI/6));c+=k%3?R(x,y,1,1,"#3a2f22"):R(x-1,y-1,2,2,"#3a2f22")}
+ c+='<g id="hands"></g>';
+ let g=C(20,40,8,"#7a6a42")+C(20,40,5,"#4a3f26")+C(20,40,2,"#222");
+ for(let k=0;k<8;k++)g+=R(20+Math.round(10*Math.cos(k*Math.PI/4))-1,40+Math.round(10*Math.sin(k*Math.PI/4))-1,3,3,"#7a6a42");
+ g+=C(36,32,5,"#6a5a3a")+C(36,32,2,"#222");
+ for(let k=0;k<6;k++)g+=R(36+Math.round(7*Math.cos(k*Math.PI/3))-1,32+Math.round(7*Math.sin(k*Math.PI/3))-1,3,3,"#6a5a3a");
+ const bl=R(40,14,24,3,"#5a3f26")+R(50,17,2,2,"#555")+R(49,19,4,2,"#c9a21a")+R(47,21,8,4,"#c9a21a")+R(46,25,10,5,"#c9a21a")+R(44,30,14,3,"#e0b030")+R(50,33,2,2,"#7a5530");
+ let l=R(98,20,24,26,"#2b3347")+R(99,21,22,24,"#161b27")+'<g id="lgl" opacity=".35">';
+ for(let i=0;i<9;i++)l+=R(101+(i%3)*6,24+Math.floor(i/3)*6,5,5,"#ffd27a");
+ l+='</g>';
+ const q=(id,x,y)=>'<rect id="'+id+'" class="pu" x="'+x+'" y="'+y+'" width="2" height="2" fill="#ffd27a"/>';
+ const h=(f,b,x,y,w,hh)=>'<g class="hs" onclick="'+f+'()">'+b+'<rect class="gl" x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'"/></g>';
+ $("w3").innerHTML=s+h("gears",g,6,26,40,28)+q("r-gear",19,22)+h("bell",bl,40,12,24,24)+q("r-bell",50,8)+h("clock",c,63,13,34,34)+q("r-clock",79,9)+h("lights",l,96,18,28,30)+q("r-light",109,14);
+})();
+function near(){const L=S.ch===3?HS3:S.ch===2?HS2:HS1;let b=null,d=9;L.forEach(x=>{const e=Math.abs(x[0]-px);if(e<d){d=e;b=x}});return b}
+const r2=refresh;
+refresh=function(){r2();if(S.ch===3)refresh3()};
+function refresh3(){
+  $("keys").innerHTML=[1,2,3].map(i=>'<i class="'+(S.p3[i]?"on":"")+'"></i>').join("");
+  const n=Object.keys(S.p3).length;
+  $("r-gear").style.display=S.p3[1]?"none":"";
+  $("r-bell").style.display=S.p3[2]?"none":"";
+  $("r-light").style.display=S.p3[3]?"none":"";
+  $("r-clock").style.display=n===3&&!S.done3?"":"none";
+  $("lgl").setAttribute("opacity",S.p3[3]?1:.35);
+  $("hands").innerHTML=S.done3?R(80,31,1,10,"#222")+R(81,31,2,5,"#8a3a2a")+C(80,30,1,"#222"):"";
+}
+function getPart(n,name){S.p3[n]=name;refresh();show('<b>Bạn nhận được: '+name+'</b><div>Bộ phận này thuộc về chiếc đồng hồ lớn ở giữa tháp.</div><button onclick="hide()">Tiếp tục</button>')}
+function startCh3(){
+  S.ch=3;$("w1").style.display="none";$("w2").style.display="none";$("w3").style.display="";px=20;tx=null;arr=null;refresh();
+  say("← → di chuyển · E tương tác · Esc đóng cửa sổ.");
+  show('<b>CHƯƠNG 3 · THÁP ĐỒNG HỒ</b><div>Cầu thang xoắn dẫn bạn lên đỉnh tháp. Chiếc đồng hồ khổng lồ đứng im, chỉ <b>00:07</b>, đúng lúc bạn tỉnh dậy trong thư viện.<br>Mặt đồng hồ trống trơn: không kim, không trục. Ba bộ phận đang nằm rải rác trong tháp.</div><button onclick="hide()">Bắt đầu</button>');
+  $("ov").querySelector(".x").remove();
+}
+function gears(){go(20,()=>{
+  if(S.p3[1]){say("Bộ bánh răng quay êm, chỗ giấu kim giờ đã trống.");return}
+  ask("gear","Bộ bánh răng","Hai bánh răng ăn khớp: bánh A có 12 răng, bánh B có 18 răng. Trên mỗi bánh có một dấu sơn đỏ, đang chạm nhau ở điểm ăn khớp.<br>Cần bao nhiêu vòng của A và của B để hai dấu sơn gặp lại nhau lần đầu? Nhập số vòng của A rồi số vòng của B liền nhau.","2 chữ số","32",
+    ["Tìm số răng nhỏ nhất mà cả hai bánh cùng đi qua trọn số vòng.","Bội chung nhỏ nhất của 12 và 18 là 36 răng.","A quay 36 ÷ 12 vòng, B quay 36 ÷ 18 vòng."],
+    ()=>getPart(1,"Kim giờ"))})}
+function bell(){go(51,()=>{
+  if(S.p3[2]){say("Chiếc chuông im lặng, chỗ giấu kim phút đã trống.");return}
+  ask("bell","Chiếc chuông đồng",'Mặt chuông khắc một dòng chữ:<div class="mono" style="font-size:20px;letter-spacing:4px">LSTZMH</div>Dưới chân chuông có chữ nhỏ: <em>“Muốn nghe tiếng ta, hãy lùi mỗi chữ 5 bước rồi đọc ngược lại.”</em>',"Một từ","chuong",
+    ["Làm hai việc theo thứ tự: lùi mỗi chữ 5 bước, rồi đọc ngược cả từ.","L lùi 5 bước thành G, S lùi 5 bước thành N.","Sau khi lùi được GNOUHC, hãy đọc ngược lại."],
+    ()=>getPart(2,"Kim phút"))})}
+function lights(){go(110,()=>{
+  if(S.p3[3]){say("Bảng lửa đã nguội, cả chín ô đều tắt.");return}
+  let g=[1,0,0,0,1,0,0,0,1];
+  show('<b>Bảng lửa</b><div>Bấm một ô sẽ đổi trạng thái của ô đó và các ô kề cạnh (trên, dưới, trái, phải). Hãy tắt cả chín ô.</div><div class="lg" id="lg"></div><div id="msg" class="msg"></div><button id="hi" class="g">Xin gợi ý</button>');
+  const paint=()=>{$("lg").innerHTML="";g.forEach((v,i)=>{const b=document.createElement("button");b.style.background=v?"#ffd27a":"#2b3347";
+    b.onclick=()=>{const r=Math.floor(i/3),c=i%3;[[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(d=>{const a=r+d[0],e=c+d[1];if(a>=0&&a<3&&e>=0&&e<3)g[a*3+e]^=1});paint();if(g.every(x=>!x))getPart(3,"Trục kim")};
+    $("lg").appendChild(b)})};
+  paint();
+  hintBind("lg",["Bấm hai lần cùng một ô sẽ hoàn lại như cũ. Thử bấm các ô trên đường chéo.","Bấm ô góc trên trái, ô ở giữa và ô góc dưới phải.","Thứ tự bấm không quan trọng, mỗi ô chỉ cần bấm một lần."]);
+})}
+function clock(){go(80,()=>{
+  const n=Object.keys(S.p3).length;
+  if(S.done3){say("Đồng hồ chạy đều, chỉ 5 giờ 30 sáng.");return}
+  const rid="<em>“Kim phút chỉ thẳng xuống đáy. Kim giờ nằm đúng giữa số 5 và số 6.”</em>";
+  if(n<3){say("Mặt đồng hồ trống trơn, không kim, không trục. Bạn mới có "+n+"/3 bộ phận. Dưới mặt có khắc: "+rid);return}
+  ask("clk","Đồng hồ tháp","Bạn lắp kim giờ, kim phút và trục vào. Dòng khắc dưới mặt: "+rid+"<br>Đặt đồng hồ chỉ mấy giờ? Nhập giờ rồi phút (ví dụ 0407).","giờ và phút",["0530","530"],
+    ["Kim phút chỉ thẳng xuống đáy nghĩa là bao nhiêu phút?","Kim phút ở số 6 là 30 phút. Lúc đó kim giờ nằm giữa số của giờ hiện tại và số kế tiếp.","Đó là 5 giờ 30. Nhập 0530."],
+    ()=>{S.done3=true;refresh();show('<b>Chương 3 · Đúng giờ</b><div>Kim đồng hồ bắt đầu chạy. Tiếng chuông đồng ngân vang khắp khuôn viên và đánh thức cả buổi sáng. Từ ô cửa nhỏ, ánh bình minh tràn vào tháp.</div><div>Bạn hiểu ra thư viện chưa bao giờ muốn nhốt ai. Nó chỉ muốn có người chịu dừng lại, đọc, rồi mang thời gian đi tiếp.</div><b>HẾT CHƯƠNG 3</b><div><em>Đây là phần cuối hiện có.</em></div><button onclick="reset()">Chơi lại từ đầu</button>');$("ov").querySelector(".x").remove()})})}
+
+refresh();intro();
+</script>
+</body>
+</html>
